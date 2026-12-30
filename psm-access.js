@@ -65,7 +65,7 @@ async function refresh() {
 
     let rows = [];
 
-    if (role === 'staff') {
+    if (role === 'staff' || role === 'manager') {
       const { data, error } = await supabase
         .from('user_module_permissions')
         .select(
@@ -138,11 +138,7 @@ function can(moduleKey, action = 'view') {
 
   if (currentRole === 'owner') return true;
 
-  if (currentRole === 'manager') {
-    return true;
-  }
-
-  if (currentRole === 'staff') {
+  if (currentRole === 'manager' || currentRole === 'staff') {
     return permissions[moduleKey]?.[action] === true;
   }
 

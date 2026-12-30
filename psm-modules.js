@@ -133,7 +133,7 @@ function installStaff(){
     <div class="panel" style="margin-top:18px">
       <div class="panel-title">Staff permission assignment</div>
       <p class="subtitle">
-        Select a staff member and assign individual module permissions.
+        Select a manager or staff member and assign individual module permissions.
       </p>
 
       <div class="form-field" style="margin:15px 0">
@@ -217,11 +217,11 @@ async function loadStaff(){
 
     select.innerHTML=
       '<option value="">Choose a staff member</option>'+
-      staff.filter(x=>x.role==='staff').map(x=>
+      staff.filter(x=>x.role==='staff'||x.role==='manager').map(x=>
         `<option value="${esc(x.id)}">${esc(x.full_name||'Unnamed user')}</option>`
       ).join('');
 
-    if(staff.some(x=>x.id===previous&&x.role==='staff')){
+    if(staff.some(x=>x.id===previous&&(x.role==='staff'||x.role==='manager'))){
       select.value=previous;
       await loadStaffPermissions();
     }
@@ -431,7 +431,7 @@ async function removeStaff(userId, button){
   if(select){
     select.innerHTML=
       '<option value="">Choose a staff member</option>'+
-      staff.filter(x=>x.role==='staff').map(x=>
+      staff.filter(x=>x.role==='staff'||x.role==='manager').map(x=>
         `<option value="${esc(x.id)}">${esc(x.full_name||'Unnamed user')}</option>`
       ).join('');
   }

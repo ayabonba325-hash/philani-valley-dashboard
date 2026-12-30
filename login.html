@@ -345,10 +345,16 @@ const message = document.getElementById('message');
 const recoveryMessage = document.getElementById('recoveryMessage');
 const resetMessage = document.getElementById('resetMessage');
 
+const authHash = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+const authQuery = new URLSearchParams(window.location.search);
+const isInviteCallback =
+  authHash.get('type') === 'invite' || authQuery.get('type') === 'invite';
 const isRecoveryCallback =
-  window.__PSM_RECOVERY_CALLBACK__ === true;
+  window.__PSM_RECOVERY_CALLBACK__ === true ||
+  authHash.get('type') === 'recovery' || authQuery.get('type') === 'recovery';
 
-let recoveryMode = isRecoveryCallback;
+let inviteMode = isInviteCallback;
+let recoveryMode = isRecoveryCallback || isInviteCallback;
 let recoveryEventReceived = false;
 let redirecting = false;
 
@@ -362,6 +368,15 @@ function showSection(section) {
 
 function showResetForm() {
   recoveryMode = true;
+  const heading = resetSection.querySelector('h2');
+  const description = resetSection.querySelector('.description');
+  if (inviteMode) {
+    heading.textContent = 'Create your management password';
+    description.textContent = 'Your invitation has been recognised. Create a secure password to activate your management account.';
+  } else {
+    heading.textContent = 'Create a new password';
+    description.textContent = 'Your recovery link has been recognised. Choose a new secure password for your management account.';
+  }
   showSection(resetSection);
 }
 
@@ -369,6 +384,13 @@ supabase.auth.onAuthStateChange((event, session) => {
 
   if (event === 'PASSWORD_RECOVERY') {
     recoveryEventReceived = true;
+    showResetForm();
+    return;
+  }
+
+  // Supabase invitation links create a session too. Keep invited users on
+  // this page until they have chosen their own password.
+  if (inviteMode && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
     showResetForm();
     return;
   }
