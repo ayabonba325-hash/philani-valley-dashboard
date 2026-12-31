@@ -128,10 +128,9 @@ async function refresh() {
 function can(moduleKey, action = 'view') {
   if (!loaded || !ACTIONS.includes(action)) return false;
 
-  // Staff Register is a special management screen.
+  // Staff administration is owner-only.
   if (moduleKey === 'staff') {
-    if (currentRole === 'owner') return true;
-    return currentRole === 'manager' && action === 'view';
+    return currentRole === 'owner';
   }
 
   if (!MODULES.includes(moduleKey)) return false;
